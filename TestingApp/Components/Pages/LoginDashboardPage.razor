@@ -1,0 +1,69 @@
+@page "/login-dashboard"
+@rendermode InteractiveServer
+@inject LoginStateService LoginState
+@inject NavigationManager Navigation
+
+<PageTitle>Dashboard</PageTitle>
+
+<div class="container py-5">
+    @if (!LoginState.IsLoggedIn)
+    {
+        <div class="alert alert-warning" id="dashboard-not-authorized">
+            <h4>Not Authorized</h4>
+            <p>You must be logged in to view this page.</p>
+            <a href="/login" class="btn btn-primary" id="dashboard-btn-go-login">Go to Login</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <h1 id="dashboard-welcome">Welcome, @LoginState.LoggedInUser!</h1>
+                <p class="text-muted">You are now logged in. This page demonstrates cross-page state management.</p>
+                <hr />
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Session Info</h5>
+                        <p><strong>Username:</strong> <span id="dashboard-username">@LoginState.LoggedInUser</span></p>
+                        <p><strong>Logged In:</strong> <span id="dashboard-status" class="badge bg-success">Active</span></p>
+                        <p><strong>Login Time:</strong> <span id="dashboard-time">@DateTime.Now.ToString("HH:mm:ss")</span></p>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Quick Actions</h5>
+                        <button class="btn btn-outline-primary me-2" id="dashboard-btn-action1" @onclick="() => SetAction(1)">Action 1</button>
+                        <button class="btn btn-outline-success me-2" id="dashboard-btn-action2" @onclick="() => SetAction(2)">Action 2</button>
+                        <button class="btn btn-outline-info" id="dashboard-btn-action3" @onclick="() => SetAction(3)">Action 3</button>
+
+                        @if (!string.IsNullOrEmpty(ActionMessage))
+                        {
+                            <div class="alert alert-info mt-3" id="dashboard-action-result">@ActionMessage</div>
+                        }
+                    </div>
+                </div>
+
+                <button class="btn btn-danger" id="dashboard-btn-logout" @onclick="HandleLogout">
+                    Logout
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string ActionMessage = string.Empty;
+
+    private void SetAction(int num)
+    {
+        ActionMessage = $"Action {num} executed!";
+    }
+
+    private void HandleLogout()
+    {
+        LoginState.Logout();
+        Navigation.NavigateTo("/login");
+    }
+}

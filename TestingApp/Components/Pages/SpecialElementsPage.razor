@@ -1,0 +1,269 @@
+@page "/special"
+@rendermode InteractiveServer
+
+<PageTitle>Special Elements</PageTitle>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 id="special-title">Special Elements & Advanced Interactions</h1>
+            <p class="text-muted">Test drag-drop, file upload, autocomplete, multi-select, tooltips, and disabled elements.</p>
+
+            <hr />
+
+            <!-- Drag & Drop Section -->
+            <div class="mb-4">
+                <h3>Drag & Drop</h3>
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 1;">
+                        <h5>Draggable Items</h5>
+                        @foreach (var item in DraggableItems)
+                        {
+                            <div class="card mb-2" draggable="true" id="special-drag-@item.Replace(" ", "-").ToLower()"
+                                 @ondragstart="e => HandleDragStart(e, item)"
+                                 style="padding: 10px; background-color: #f0f0f0; cursor: grab;">
+                                @item
+                            </div>
+                        }
+                    </div>
+                    <div style="flex: 1; border: 2px dashed #ccc; padding: 15px; min-height: 150px;"
+                         id="special-drop-zone"
+                         @ondrop="HandleDrop"
+                         @ondragover:preventDefault="true"
+                         @ondragover="HandleDragOver">
+                        <h5>Drop Zone</h5>
+                        @foreach (var item in DroppedItems)
+                        {
+                            <div class="badge bg-success me-2 mb-2" id="special-dropped-@item.Replace(" ", "-").ToLower()">@item ×</div>
+                        }
+                        @if (DroppedItems.Count == 0)
+                        {
+                            <p class="text-muted" id="special-drop-placeholder">Drag items here</p>
+                        }
+                    </div>
+                </div>
+                @if (DroppedItems.Count > 0)
+                {
+                    <button class="btn btn-outline-secondary btn-sm mt-2" id="special-btn-clear-dropped" @onclick="ClearDropped">Clear Drop Zone</button>
+                }
+            </div>
+
+            <!-- File Upload Section -->
+            <div class="mb-4">
+                <h3>File Upload</h3>
+                <InputFile class="form-control" id="special-input-file" OnChange="HandleFileUpload" />
+                @if (!string.IsNullOrEmpty(UploadedFileName))
+                {
+                    <div class="mt-2 alert alert-success" id="special-file-result">
+                        <strong>File:</strong> @UploadedFileName <br />
+                        <strong>Size:</strong> @UploadedFileSize bytes
+                    </div>
+                }
+            </div>
+
+            <!-- Autocomplete Section -->
+            <div class="mb-4">
+                <h3>Autocomplete</h3>
+                <input type="text" class="form-control" id="special-input-autocomplete"
+                       placeholder="Type a role (e.g. admin, dev)..." @oninput="HandleAutocomplete" value="@AutocompleteText" />
+                @if (AutocompleteMatches.Count > 0)
+                {
+                    <ul class="list-group mt-2" id="special-autocomplete-list">
+                        @foreach (var match in AutocompleteMatches)
+                        {
+                            <li class="list-group-item list-group-item-action" style="cursor: pointer;"
+                                id="special-autocomplete-option-@match"
+                                @onclick="() => SelectAutocompleteOption(match)">@match</li>
+                        }
+                    </ul>
+                }
+                @if (!string.IsNullOrEmpty(SelectedAutocompleteOption))
+                {
+                    <p class="mt-2">Selected: <strong id="special-autocomplete-selected">@SelectedAutocompleteOption</strong></p>
+                }
+            </div>
+
+            <!-- Multi-Select Section -->
+            <div class="mb-4">
+                <h3>Multi-Select (Checkbox List)</h3>
+                <div id="special-multiselect-group">
+                    @foreach (var option in MultiSelectOptions)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="special-multiselect-@option.Value"
+                                   checked="@option.Selected" @onchange="() => ToggleMultiSelect(option)" />
+                            <label class="form-check-label" for="special-multiselect-@option.Value">@option.Label</label>
+                        </div>
+                    }
+                </div>
+                @if (GetSelectedMultiOptions().Count > 0)
+                {
+                    <div class="mt-3" id="special-multiselect-result">
+                        @foreach (var opt in GetSelectedMultiOptions())
+                        {
+                            <span class="badge bg-primary me-2">@opt</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Tooltip Section -->
+            <div class="mb-4">
+                <h3>Tooltips & Titles</h3>
+                <button class="btn btn-info me-2" id="special-btn-tooltip-1" title="This is tooltip number 1">Tooltip Button 1</button>
+                <button class="btn btn-secondary me-2" id="special-btn-tooltip-2" title="Another helpful tooltip">Tooltip Button 2</button>
+                <span class="badge bg-dark" id="special-tooltip-badge" title="Badges can have tooltips too!">Hover Me</span>
+            </div>
+
+            <!-- Enabled/Disabled Elements (NEW) -->
+            <div class="mb-4">
+                <h3>Enable / Disable Elements</h3>
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="special-toggle-enabled" @bind="ElementsEnabled" />
+                    <label class="form-check-label" for="special-toggle-enabled">Toggle Elements (@(ElementsEnabled ? "Enabled" : "Disabled"))</label>
+                </div>
+                <div class="mt-2">
+                    <input type="text" class="form-control mb-2" id="special-input-toggleable"
+                           placeholder="This input can be disabled" disabled="@(!ElementsEnabled)" />
+                    <button class="btn btn-primary" id="special-btn-toggleable" disabled="@(!ElementsEnabled)"
+                            @onclick="HandleToggleAction">
+                        Click Me
+                    </button>
+                    @if (!string.IsNullOrEmpty(ToggleActionMessage))
+                    {
+                        <span class="ms-2" id="special-toggle-action-result">@ToggleActionMessage</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Hidden/Visible Elements (NEW) -->
+            <div class="mb-4">
+                <h3>Show / Hide Elements</h3>
+                <button class="btn btn-outline-primary" id="special-btn-toggle-visibility" @onclick="() => HiddenContentVisible = !HiddenContentVisible">
+                    @(HiddenContentVisible ? "Hide" : "Show") Content
+                </button>
+                @if (HiddenContentVisible)
+                {
+                    <div class="alert alert-info mt-2" id="special-hidden-content">
+                        This content was hidden and is now visible. Selenium can test for element visibility.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Summary Sidebar -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Draggable Items:</strong> <span id="special-summary-draggable">@DraggableItems.Count</span></p>
+                    <p><strong>Dropped Items:</strong> <span id="special-summary-dropped">@DroppedItems.Count</span></p>
+                    <p><strong>File Uploaded:</strong> <span id="special-summary-file">@(string.IsNullOrEmpty(UploadedFileName) ? "No" : "Yes")</span></p>
+                    <p><strong>Autocomplete:</strong> <span id="special-summary-autocomplete">@(string.IsNullOrEmpty(SelectedAutocompleteOption) ? "None" : SelectedAutocompleteOption)</span></p>
+                    <p><strong>Multi-Selected:</strong> <span id="special-summary-multiselect">@GetSelectedMultiOptions().Count</span></p>
+                    <p><strong>Elements Enabled:</strong> <span id="special-summary-enabled" class="badge @(ElementsEnabled ? "bg-success" : "bg-secondary")">@(ElementsEnabled ? "Yes" : "No")</span></p>
+                    <p><strong>Hidden Visible:</strong> <span id="special-summary-hidden" class="badge @(HiddenContentVisible ? "bg-success" : "bg-secondary")">@(HiddenContentVisible ? "Yes" : "No")</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Drag & Drop
+    private List<string> DraggableItems = new() { "Item 1", "Item 2", "Item 3" };
+    private List<string> DroppedItems = new();
+    private string DraggedItem = "";
+
+    // File Upload
+    private string UploadedFileName = "";
+    private long UploadedFileSize = 0;
+
+    // Autocomplete
+    private List<string> AutocompleteOptions = new() { "admin", "user", "moderator", "developer", "analyst", "administrator", "admin_pro", "designer", "tester" };
+    private List<string> AutocompleteMatches = new();
+    private string SelectedAutocompleteOption = "";
+    private string AutocompleteText = "";
+
+    // Multi-Select
+    private class MultiOption
+    {
+        public string Label { get; set; } = "";
+        public string Value { get; set; } = "";
+        public bool Selected { get; set; }
+    }
+
+    private List<MultiOption> MultiSelectOptions = new()
+    {
+        new() { Label = "Reading", Value = "reading" },
+        new() { Label = "Gaming", Value = "gaming" },
+        new() { Label = "Cooking", Value = "cooking" },
+        new() { Label = "Hiking", Value = "hiking" },
+        new() { Label = "Photography", Value = "photography" }
+    };
+
+    // Toggle/Visibility
+    private bool ElementsEnabled = true;
+    private string ToggleActionMessage = "";
+    private bool HiddenContentVisible = false;
+
+    // Drag & Drop handlers
+    private void HandleDragStart(DragEventArgs e, string item) => DraggedItem = item;
+    private void HandleDragOver(DragEventArgs e) => e.DataTransfer.DropEffect = "copy";
+
+    private void HandleDrop(DragEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(DraggedItem))
+        {
+            DroppedItems.Add(DraggedItem);
+            DraggedItem = "";
+        }
+    }
+
+    private void ClearDropped() => DroppedItems.Clear();
+
+    // File Upload
+    private void HandleFileUpload(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        UploadedFileName = file.Name;
+        UploadedFileSize = file.Size;
+    }
+
+    // Autocomplete
+    private void HandleAutocomplete(ChangeEventArgs e)
+    {
+        var input = e.Value?.ToString() ?? "";
+        AutocompleteText = input;
+        if (string.IsNullOrEmpty(input))
+        {
+            AutocompleteMatches.Clear();
+        }
+        else
+        {
+            AutocompleteMatches = AutocompleteOptions
+                .Where(o => o.Contains(input, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
+
+    private void SelectAutocompleteOption(string option)
+    {
+        SelectedAutocompleteOption = option;
+        AutocompleteText = option;
+        AutocompleteMatches.Clear();
+    }
+
+    // Multi-Select
+    private void ToggleMultiSelect(MultiOption option) => option.Selected = !option.Selected;
+
+    private List<string> GetSelectedMultiOptions() =>
+        MultiSelectOptions.Where(o => o.Selected).Select(o => o.Label).ToList();
+
+    private void HandleToggleAction()
+    {
+        ToggleActionMessage = "Button clicked while enabled!";
+    }
+}

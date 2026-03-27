@@ -1,0 +1,7 @@
+X:\Source\ForTesting\TestingApp\obj\Release\net10.0\PubTmp\Out\TestingApp.exe
+X:\Source\ForTesting\TestingApp\obj\Release\net10.0\PubTmp\Out\appsettings.Development.json
+X:\Source\ForTesting\TestingApp\obj\Release\net10.0\PubTmp\Out\appsettings.json
+X:\Source\ForTesting\TestingApp\obj\Release\net10.0\PubTmp\Out\TestingApp.dll
+X:\Source\ForTesting\TestingApp\obj\Release\net10.0\PubTmp\Out\TestingApp.runtimeconfig.json
+X:\Source\ForTesting\TestingApp\obj\Release\net10.0\PubTmp\Out\TestingApp.pdb
+X:\Source\ForTesting\TestingApp\obj\Release\net10.0\PubTmp\Out\TestingApp.deps.json

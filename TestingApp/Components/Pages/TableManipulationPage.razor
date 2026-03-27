@@ -1,0 +1,363 @@
+@page "/table"
+@rendermode InteractiveServer
+
+<PageTitle>Table Manipulation</PageTitle>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-9">
+            <h1 id="table-title">Table Manipulation & Data Operations</h1>
+            <p class="text-muted">Test sorting, filtering, pagination, inline editing, row selection, and CRUD operations.</p>
+
+            <hr />
+
+            <!-- Add New User Form (NEW) -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Add New User</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label" for="table-input-new-name">Name</label>
+                            <input type="text" class="form-control" id="table-input-new-name" placeholder="Full name" @bind="NewUserName" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="table-input-new-email">Email</label>
+                            <input type="email" class="form-control" id="table-input-new-email" placeholder="Email" @bind="NewUserEmail" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="table-select-new-dept">Department</label>
+                            <select class="form-select" id="table-select-new-dept" @bind="NewUserDept">
+                                <option value="">Select</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Sales">Sales</option>
+                                <option value="HR">HR</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-success w-100" id="table-btn-add-user" @onclick="AddUser">Add User</button>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(AddUserMessage))
+                    {
+                        <div class="alert alert-info mt-2" id="table-add-user-message">@AddUserMessage</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Search Section -->
+            <div class="mb-3">
+                <input type="text" class="form-control" id="table-input-search" placeholder="Search by name or email..." @oninput="HandleSearch" />
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-responsive mb-4">
+                <table class="table table-striped table-hover" id="table-main">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="table-checkbox-select-all" @onchange="ToggleSelectAll"
+                                       checked="@AreAllSelected" />
+                            </th>
+                            <th @onclick="SortByName" style="cursor: pointer;" id="table-header-name">
+                                Name <span>@(SortColumn == "Name" ? (SortAscending ? "▲" : "▼") : "")</span>
+                            </th>
+                            <th @onclick="SortByEmail" style="cursor: pointer;" id="table-header-email">
+                                Email <span>@(SortColumn == "Email" ? (SortAscending ? "▲" : "▼") : "")</span>
+                            </th>
+                            <th @onclick="SortByDept" style="cursor: pointer;" id="table-header-dept">
+                                Department <span>@(SortColumn == "Department" ? (SortAscending ? "▲" : "▼") : "")</span>
+                            </th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in GetPaginatedUsers())
+                        {
+                            <tr id="table-row-@user.Id" class="@(SelectedUserIds.Contains(user.Id) ? "table-active" : "")">
+                                <td>
+                                    <input type="checkbox" id="table-checkbox-@user.Id"
+                                           checked="@SelectedUserIds.Contains(user.Id)"
+                                           @onchange="() => ToggleUserSelection(user.Id)" />
+                                </td>
+                                <td>
+                                    @if (EditingUserId == user.Id)
+                                    {
+                                        <input type="text" class="form-control form-control-sm" id="table-edit-name-@user.Id" @bind="EditName" />
+                                    }
+                                    else
+                                    {
+                                        <span id="table-cell-name-@user.Id">@user.Name</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (EditingUserId == user.Id)
+                                    {
+                                        <input type="text" class="form-control form-control-sm" id="table-edit-email-@user.Id" @bind="EditEmail" />
+                                    }
+                                    else
+                                    {
+                                        <span id="table-cell-email-@user.Id">@user.Email</span>
+                                    }
+                                </td>
+                                <td id="table-cell-dept-@user.Id">@user.Department</td>
+                                <td>
+                                    @if (EditingUserId == user.Id)
+                                    {
+                                        <button class="btn btn-sm btn-success me-1" id="table-btn-save-@user.Id" @onclick="SaveEdit">Save</button>
+                                        <button class="btn btn-sm btn-secondary" id="table-btn-cancel-@user.Id" @onclick="CancelEdit">Cancel</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-primary me-1" id="table-btn-edit-@user.Id" @onclick="() => StartEdit(user)">Edit</button>
+                                        <button class="btn btn-sm btn-danger" id="table-btn-delete-@user.Id" @onclick="() => DeleteUser(user.Id)">Delete</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li class="page-item @(CurrentPage == 1 ? "disabled" : "")">
+                        <button class="page-link" id="table-btn-page-first" @onclick="GoToFirst">First</button>
+                    </li>
+                    <li class="page-item @(CurrentPage == 1 ? "disabled" : "")">
+                        <button class="page-link" id="table-btn-page-prev" @onclick="GoToPrev">Previous</button>
+                    </li>
+                    @for (int i = 1; i <= CalculateTotalPages(); i++)
+                    {
+                        int pageNum = i;
+                        <li class="page-item @(CurrentPage == pageNum ? "active" : "")">
+                            <button class="page-link" id="table-btn-page-@pageNum" @onclick="() => CurrentPage = pageNum">@pageNum</button>
+                        </li>
+                    }
+                    <li class="page-item @(CurrentPage >= CalculateTotalPages() ? "disabled" : "")">
+                        <button class="page-link" id="table-btn-page-next" @onclick="GoToNext">Next</button>
+                    </li>
+                    <li class="page-item @(CurrentPage >= CalculateTotalPages() ? "disabled" : "")">
+                        <button class="page-link" id="table-btn-page-last" @onclick="GoToLast">Last</button>
+                    </li>
+                </ul>
+            </nav>
+
+            <p class="text-muted" id="table-pagination-info">
+                Page @CurrentPage of @CalculateTotalPages() | Total Records: @AllUsers.Count
+                @if (SelectedUserIds.Count > 0)
+                {
+                    <span> | Selected: @SelectedUserIds.Count</span>
+                }
+            </p>
+
+            @if (SelectedUserIds.Count > 0)
+            {
+                <button class="btn btn-outline-danger btn-sm" id="table-btn-delete-selected" @onclick="DeleteSelected">Delete Selected (@SelectedUserIds.Count)</button>
+            }
+        </div>
+
+        <!-- Summary Sidebar -->
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total Users:</strong> <span id="table-summary-total">@AllUsers.Count</span></p>
+                    <p><strong>Filtered:</strong> <span id="table-summary-filtered">@GetFilteredUsers().Count</span></p>
+                    <p><strong>Selected:</strong> <span id="table-summary-selected">@SelectedUserIds.Count</span></p>
+                    <p><strong>Current Page:</strong> <span id="table-summary-page">@CurrentPage</span></p>
+                    <p><strong>Total Pages:</strong> <span id="table-summary-pages">@CalculateTotalPages()</span></p>
+                    <p><strong>Sort By:</strong> <span id="table-summary-sort">@(string.IsNullOrEmpty(SortColumn) ? "None" : SortColumn)</span></p>
+                    <p><strong>Sort Order:</strong> <span id="table-summary-order">@(SortAscending ? "Ascending" : "Descending")</span></p>
+                    <p><strong>Editing:</strong> <span id="table-summary-editing">@(EditingUserId > 0 ? "Yes" : "No")</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private class User
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string Department { get; set; } = "";
+    }
+
+    private List<User> AllUsers = new();
+    private string SearchQuery = "";
+    private string SortColumn = "";
+    private bool SortAscending = true;
+    private int CurrentPage = 1;
+    private const int ItemsPerPage = 3;
+
+    // Selection
+    private HashSet<int> SelectedUserIds = new();
+
+    // Inline Edit
+    private int EditingUserId = 0;
+    private string EditName = "";
+    private string EditEmail = "";
+
+    // Add User
+    private string NewUserName = "";
+    private string NewUserEmail = "";
+    private string NewUserDept = "";
+    private string AddUserMessage = "";
+    private int nextId = 6;
+
+    protected override void OnInitialized()
+    {
+        AllUsers = new List<User>
+        {
+            new User { Id = 1, Name = "John Smith", Email = "john@example.com", Department = "Engineering" },
+            new User { Id = 2, Name = "Jane Doe", Email = "jane@example.com", Department = "Marketing" },
+            new User { Id = 3, Name = "Bob Johnson", Email = "bob@example.com", Department = "Sales" },
+            new User { Id = 4, Name = "Alice Williams", Email = "alice@example.com", Department = "Engineering" },
+            new User { Id = 5, Name = "Charlie Brown", Email = "charlie@example.com", Department = "HR" }
+        };
+    }
+
+    private void AddUser()
+    {
+        AddUserMessage = "";
+        if (string.IsNullOrWhiteSpace(NewUserName) || string.IsNullOrWhiteSpace(NewUserEmail) || string.IsNullOrWhiteSpace(NewUserDept))
+        {
+            AddUserMessage = "Please fill in all fields.";
+            return;
+        }
+        AllUsers.Add(new User { Id = nextId++, Name = NewUserName, Email = NewUserEmail, Department = NewUserDept });
+        AddUserMessage = $"User '{NewUserName}' added successfully!";
+        NewUserName = "";
+        NewUserEmail = "";
+        NewUserDept = "";
+    }
+
+    // Selection
+    private bool AreAllSelected => GetPaginatedUsers().All(u => SelectedUserIds.Contains(u.Id)) && GetPaginatedUsers().Count > 0;
+
+    private void ToggleSelectAll(ChangeEventArgs e)
+    {
+        var pageUsers = GetPaginatedUsers();
+        if (e.Value is bool val && val)
+        {
+            foreach (var u in pageUsers) SelectedUserIds.Add(u.Id);
+        }
+        else
+        {
+            foreach (var u in pageUsers) SelectedUserIds.Remove(u.Id);
+        }
+    }
+
+    private void ToggleUserSelection(int id)
+    {
+        if (SelectedUserIds.Contains(id)) SelectedUserIds.Remove(id);
+        else SelectedUserIds.Add(id);
+    }
+
+    private void DeleteSelected()
+    {
+        AllUsers.RemoveAll(u => SelectedUserIds.Contains(u.Id));
+        SelectedUserIds.Clear();
+        AdjustPage();
+    }
+
+    // Inline Edit
+    private void StartEdit(User user)
+    {
+        EditingUserId = user.Id;
+        EditName = user.Name;
+        EditEmail = user.Email;
+    }
+
+    private void SaveEdit()
+    {
+        var user = AllUsers.FirstOrDefault(u => u.Id == EditingUserId);
+        if (user != null)
+        {
+            user.Name = EditName;
+            user.Email = EditEmail;
+        }
+        EditingUserId = 0;
+    }
+
+    private void CancelEdit() => EditingUserId = 0;
+
+    // Filtering / Sorting / Pagination
+    private List<User> GetFilteredUsers()
+    {
+        var filtered = AllUsers.Where(u =>
+            string.IsNullOrEmpty(SearchQuery) ||
+            u.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+            u.Email.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)
+        ).ToList();
+
+        if (!string.IsNullOrEmpty(SortColumn))
+        {
+            filtered = SortColumn switch
+            {
+                "Name" => SortAscending ? filtered.OrderBy(u => u.Name).ToList() : filtered.OrderByDescending(u => u.Name).ToList(),
+                "Email" => SortAscending ? filtered.OrderBy(u => u.Email).ToList() : filtered.OrderByDescending(u => u.Email).ToList(),
+                "Department" => SortAscending ? filtered.OrderBy(u => u.Department).ToList() : filtered.OrderByDescending(u => u.Department).ToList(),
+                _ => filtered
+            };
+        }
+        return filtered;
+    }
+
+    private List<User> GetPaginatedUsers()
+    {
+        var filtered = GetFilteredUsers();
+        int totalPages = CalculateTotalPages();
+        if (CurrentPage < 1) CurrentPage = 1;
+        if (CurrentPage > totalPages && totalPages > 0) CurrentPage = totalPages;
+        return filtered.Skip((CurrentPage - 1) * ItemsPerPage).Take(ItemsPerPage).ToList();
+    }
+
+    private int CalculateTotalPages()
+    {
+        var filtered = GetFilteredUsers();
+        return Math.Max(1, (int)Math.Ceiling((double)filtered.Count / ItemsPerPage));
+    }
+
+    private void HandleSearch(ChangeEventArgs e)
+    {
+        SearchQuery = e.Value?.ToString() ?? "";
+        CurrentPage = 1;
+    }
+
+    private void SortByName() => SortByColumn("Name");
+    private void SortByEmail() => SortByColumn("Email");
+    private void SortByDept() => SortByColumn("Department");
+
+    private void SortByColumn(string column)
+    {
+        if (SortColumn == column) SortAscending = !SortAscending;
+        else { SortColumn = column; SortAscending = true; }
+        CurrentPage = 1;
+    }
+
+    private void GoToFirst() => CurrentPage = 1;
+    private void GoToPrev() { if (CurrentPage > 1) CurrentPage--; }
+    private void GoToNext() { if (CurrentPage < CalculateTotalPages()) CurrentPage++; }
+    private void GoToLast() => CurrentPage = CalculateTotalPages();
+
+    private void DeleteUser(int id)
+    {
+        AllUsers.RemoveAll(u => u.Id == id);
+        SelectedUserIds.Remove(id);
+        AdjustPage();
+    }
+
+    private void AdjustPage()
+    {
+        if (CurrentPage > CalculateTotalPages() && CalculateTotalPages() > 0)
+            CurrentPage = CalculateTotalPages();
+    }
+}

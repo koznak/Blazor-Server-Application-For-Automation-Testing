@@ -1,0 +1,194 @@
+@page "/forms"
+@rendermode InteractiveServer
+
+@inject FormSubmissionStateService FormSubmissionState
+@inject NavigationManager Navigation
+
+<PageTitle>Form Inputs</PageTitle>
+<div class="container py-5">
+    <h1 id="forms-title">Form Inputs &amp; Validation</h1>
+    <p class="text-muted">Practice testing form inputs, validation rules, and error handling.</p>
+    <hr />
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <EditForm Model="Form" OnValidSubmit="Submit" OnInvalidSubmit="ShowInvalidMessage">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary id="forms-validation-summary" />
+
+                    @if (!string.IsNullOrWhiteSpace(StatusMessage))
+                    {
+                        <div class="alert alert-danger" id="forms-status-message">@StatusMessage</div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-input-firstName">First Name</label>
+                        <InputText class="form-control" id="forms-input-firstName" @bind-Value="Form.FirstName" />
+                        <ValidationMessage For="() => Form.FirstName" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-input-lastName">Last Name</label>
+                        <InputText class="form-control" id="forms-input-lastName" @bind-Value="Form.LastName" />
+                        <ValidationMessage For="() => Form.LastName" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-input-email">Email</label>
+                        <InputText class="form-control" id="forms-input-email" @bind-Value="Form.Email" />
+                        <ValidationMessage For="() => Form.Email" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-input-password">Password</label>
+                        <InputText type="password" class="form-control" id="forms-input-password" @bind-Value="Form.Password" />
+                        <ValidationMessage For="() => Form.Password" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-input-age">Age</label>
+                        <InputNumber class="form-control" id="forms-input-age" @bind-Value="Form.Age" />
+                        <ValidationMessage For="() => Form.Age" />
+                    </div>
+
+                    <!-- Radio Buttons - Subscription Plan (NEW) -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Subscription Plan</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="subscriptionPlan" id="forms-radio-plan-free"
+                                   value="Free" checked="@(SubscriptionPlan == "Free")"
+                                   @onchange="@(() => SubscriptionPlan = "Free")" />
+                            <label class="form-check-label" for="forms-radio-plan-free">Free</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="subscriptionPlan" id="forms-radio-plan-basic"
+                                   value="Basic" checked="@(SubscriptionPlan == "Basic")"
+                                   @onchange="@(() => SubscriptionPlan = "Basic")" />
+                            <label class="form-check-label" for="forms-radio-plan-basic">Basic – $9.99/mo</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="subscriptionPlan" id="forms-radio-plan-premium"
+                                   value="Premium" checked="@(SubscriptionPlan == "Premium")"
+                                   @onchange="@(() => SubscriptionPlan = "Premium")" />
+                            <label class="form-check-label" for="forms-radio-plan-premium">Premium – $19.99/mo</label>
+                        </div>
+                        <p class="mt-1 text-muted">Selected: <strong id="forms-radio-plan-selected">@SubscriptionPlan</strong></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-select-gender">Gender</label>
+                        <InputSelect class="form-select" id="forms-select-gender" @bind-Value="Form.Gender">
+                            <option value="">Select</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </InputSelect>
+                        <ValidationMessage For="() => Form.Gender" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-select-country">Country</label>
+                        <InputSelect class="form-select" id="forms-select-country" @bind-Value="Form.Country">
+                            <option value="">Select</option>
+                            <option value="USA">USA</option>
+                            <option value="UK">UK</option>
+                            <option value="Canada">Canada</option>
+                        </InputSelect>
+                        <ValidationMessage For="() => Form.Country" />
+                    </div>
+
+                    <!-- Date Picker (NEW) -->
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-input-date">Birth Date</label>
+                        <InputDate class="form-control" id="forms-input-date" @bind-Value="BirthDate" />
+                    </div>
+
+                    <!-- Time Picker (NEW) -->
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-input-time">Preferred Contact Time</label>
+                        <InputDate Type="InputDateType.Time" class="form-control" id="forms-input-time" @bind-Value="ContactTime" />
+                    </div>
+
+                    <!-- Phone Number (NEW) -->
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-input-phone">Phone Number</label>
+                        <input type="tel" class="form-control" id="forms-input-phone"
+                               placeholder="e.g. 555-123-4567" @bind="PhoneNumber" />
+                    </div>
+
+                    <!-- Textarea with Character Counter (NEW) -->
+                    <div class="mb-3">
+                        <label class="form-label" for="forms-textarea-comments">Comments</label>
+                        <InputTextArea class="form-control" id="forms-textarea-comments" @bind-Value="Form.Comments" @oninput="UpdateCharCount" />
+                        <small class="text-muted" id="forms-comments-char-count">@CharCount / 500 characters</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <InputCheckbox class="form-check-input" id="forms-checkbox-agree" @bind-Value="Form.Agree" />
+                            <label class="form-check-label" for="forms-checkbox-agree">I agree to the terms</label>
+                        </div>
+                        <ValidationMessage For="() => Form.Agree" />
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="forms-btn-submit">Submit</button>
+                    <button type="button" class="btn btn-secondary ms-2" id="forms-btn-reset" @onclick="Reset">Reset</button>
+                </EditForm>
+            </div>
+        </div>
+
+        <!-- Summary Sidebar -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Live Preview</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>First Name:</strong> <span id="forms-preview-firstName">@Form.FirstName</span></p>
+                    <p><strong>Last Name:</strong> <span id="forms-preview-lastName">@Form.LastName</span></p>
+                    <p><strong>Email:</strong> <span id="forms-preview-email">@Form.Email</span></p>
+                    <p><strong>Age:</strong> <span id="forms-preview-age">@Form.Age</span></p>
+                    <p><strong>Plan:</strong> <span id="forms-preview-plan">@SubscriptionPlan</span></p>
+                    <p><strong>Gender:</strong> <span id="forms-preview-gender">@Form.Gender</span></p>
+                    <p><strong>Country:</strong> <span id="forms-preview-country">@Form.Country</span></p>
+                    <p><strong>Birth Date:</strong> <span id="forms-preview-date">@BirthDate?.ToString("yyyy-MM-dd")</span></p>
+                    <p><strong>Contact Time:</strong> <span id="forms-preview-time">@ContactTime?.ToString("HH:mm")</span></p>
+                    <p><strong>Phone:</strong> <span id="forms-preview-phone">@PhoneNumber</span></p>
+                    <p><strong>Agreed:</strong> <span id="forms-preview-agree" class="badge @(Form.Agree ? "bg-success" : "bg-secondary")">@(Form.Agree ? "Yes" : "No")</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private FormSubmissionData Form = new();
+    private string StatusMessage = string.Empty;
+    private string SubscriptionPlan = "Free";
+    private DateOnly? BirthDate;
+    private TimeOnly? ContactTime;
+    private string PhoneNumber = string.Empty;
+    private int CharCount = 0;
+
+    private void Submit()
+    {
+        StatusMessage = string.Empty;
+        FormSubmissionState.Save(Form);
+        Navigation.NavigateTo("/forms-summary");
+    }
+
+    private void ShowInvalidMessage()
+    {
+        StatusMessage = "Please fix the validation errors and submit again.";
+    }
+
+    private void Reset()
+    {
+        Form = new FormSubmissionData();
+        StatusMessage = string.Empty;
+        SubscriptionPlan = "Free";
+        BirthDate = null;
+        ContactTime = null;
+        PhoneNumber = string.Empty;
+        CharCount = 0;
+    }
+
+    private void UpdateCharCount(ChangeEventArgs e)
+    {
+        CharCount = e.Value?.ToString()?.Length ?? 0;
+    }
+}

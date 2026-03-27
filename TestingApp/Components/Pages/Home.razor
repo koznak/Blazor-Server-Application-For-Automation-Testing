@@ -1,0 +1,202 @@
+@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>Testing Application - Home</PageTitle>
+
+<div class="container-fluid py-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-4 mb-2" id="home-title">Testing Application Dashboard</h1>
+            <p class="lead text-muted">Welcome to the comprehensive testing practice application!</p>
+            <p>This application is designed for manual and Selenium automation testing practice. Each page below contains specific UI elements and testing scenarios.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <input type="text"
+                   class="form-control form-control-lg"
+                   placeholder="Search testing scenarios..."
+                   @oninput="OnSearchTextChanged"
+                   id="home-searchInput" />
+        </div>
+    </div>
+
+    <div class="row">
+        @foreach (var testPage in FilteredPages)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm" style="cursor: pointer;" id="home-card-@testPage.Id" @onclick="@(() => NavigateToPage(testPage.Route))">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <span class="badge @GetBadgeClass(testPage.Category)" id="home-badge-@testPage.Id">@testPage.Category</span>
+                        </div>
+                        <h5 class="card-title" id="home-card-title-@testPage.Id">@testPage.Title</h5>
+                        <p class="card-text text-muted">@testPage.Description</p>
+                        <div class="mt-3">
+                            <small class="text-muted">Testing Elements:</small>
+                            <ul class="list-unstyled mb-0">
+                                @foreach (var element in testPage.Elements)
+                                {
+                                    <li><small class="text-muted">• @element</small></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-top">
+                        <a href="@testPage.Route" class="btn btn-sm btn-primary w-100" id="home-link-@testPage.Id">Explore Page →</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (FilteredPages.Count == 0)
+    {
+        <div class="col-12">
+            <div class="alert alert-info" id="home-no-results">
+                <strong>No results found</strong> for "@SearchText". Try another search term.
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string SearchText = string.Empty;
+
+    private class PageInfo
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Category { get; set; } = string.Empty;
+        public string Route { get; set; } = string.Empty;
+        public List<string> Elements { get; set; } = new();
+    }
+
+    private List<PageInfo> AllPages = new()
+    {
+        new PageInfo
+        {
+            Id = "forms",
+            Title = "Form Inputs & Validation",
+            Description = "Practice testing form inputs, validation rules, and error handling.",
+            Category = "Forms",
+            Route = "/forms",
+            Elements = new() { "Text input", "Email validation", "Password strength", "Radio buttons", "Checkboxes", "Dropdowns", "Date picker", "Time picker", "Phone input" }
+        },
+        new PageInfo
+        {
+            Id = "wizard",
+            Title = "Multi-Step Wizard Form",
+            Description = "Test multi-step workflows with step navigation, validation, and review.",
+            Category = "Forms",
+            Route = "/wizard",
+            Elements = new() { "Step navigation", "Progress indicator", "Radio buttons", "Checkboxes", "Dropdowns", "Step validation", "Review & submit" }
+        },
+        new PageInfo
+        {
+            Id = "interactive",
+            Title = "Interactive Elements",
+            Description = "Test buttons, toggles, dropdowns, tabs, accordion, and mouse events.",
+            Category = "Interactions",
+            Route = "/interactive",
+            Elements = new() { "Buttons", "Toggle switches", "Tabs", "Accordion", "Double-click", "Right-click menu", "Hover reveal", "Color picker", "Range slider" }
+        },
+        new PageInfo
+        {
+            Id = "modals",
+            Title = "Modals & Dialogs",
+            Description = "Test modal dialogs, confirmations, nested modals, and popup interactions.",
+            Category = "Dialogs",
+            Route = "/modals",
+            Elements = new() { "Basic modal", "Form modal", "Confirm dialog", "Alert dialog", "Nested modal" }
+        },
+        new PageInfo
+        {
+            Id = "alerts",
+            Title = "Alerts, Toasts & Notifications",
+            Description = "Test dismissible alerts, auto-dismiss toasts, and confirmation flows.",
+            Category = "Dialogs",
+            Route = "/alerts",
+            Elements = new() { "Dismissible alerts", "Toast stack", "Auto-dismiss", "Inline notification", "Confirm dialog" }
+        },
+        new PageInfo
+        {
+            Id = "dynamic",
+            Title = "Dynamic Content",
+            Description = "Test async operations, loading states, and real-time updates.",
+            Category = "Async",
+            Route = "/dynamic",
+            Elements = new() { "Loading spinners", "Async operations", "Progress bars", "Countdown timer", "Auto-refresh", "Delayed appearance" }
+        },
+        new PageInfo
+        {
+            Id = "table",
+            Title = "Table Manipulation",
+            Description = "Practice table interactions including sorting, filtering, pagination, and inline edit.",
+            Category = "Data",
+            Route = "/table",
+            Elements = new() { "Sorting", "Filtering", "Pagination", "Row selection", "Select all", "Inline edit", "Add row", "Delete selected" }
+        },
+        new PageInfo
+        {
+            Id = "special",
+            Title = "Special Elements",
+            Description = "Test drag-and-drop, file uploads, autocomplete, enable/disable, and visibility.",
+            Category = "Advanced",
+            Route = "/special",
+            Elements = new() { "Drag & drop", "File upload", "Autocomplete", "Multi-select", "Tooltips", "Enable/Disable", "Show/Hide" }
+        },
+        new PageInfo
+        {
+            Id = "navigation",
+            Title = "Navigation & Window Practice",
+            Description = "Test links, iframes, query parameters, keyboard input, and anchor navigation.",
+            Category = "Advanced",
+            Route = "/navigation",
+            Elements = new() { "Internal/External links", "iFrame", "Query parameters", "Keyboard capture", "Anchor links", "Viewport display" }
+        },
+        new PageInfo
+        {
+            Id = "login",
+            Title = "Login & Authentication",
+            Description = "Test login flow with credential validation and cross-page session state.",
+            Category = "Auth",
+            Route = "/login",
+            Elements = new() { "Username/Password inputs", "Remember me checkbox", "Login validation", "Error messages", "Cross-page redirect", "Logout" }
+        }
+    };
+
+    private List<PageInfo> FilteredPages => AllPages
+        .Where(p => string.IsNullOrEmpty(SearchText) ||
+                    p.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                    p.Description.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                    p.Elements.Any(e => e.Contains(SearchText, StringComparison.OrdinalIgnoreCase)))
+        .ToList();
+
+    private void OnSearchTextChanged(ChangeEventArgs e)
+    {
+        SearchText = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void NavigateToPage(string route)
+    {
+        // Navigation is handled by the link in the footer
+    }
+
+    private string GetBadgeClass(string category)
+    {
+        return category switch
+        {
+            "Forms" => "bg-primary",
+            "Interactions" => "bg-success",
+            "Async" => "bg-info",
+            "Data" => "bg-warning",
+            "Dialogs" => "bg-danger",
+            "Advanced" => "bg-secondary",
+            "Auth" => "bg-dark",
+            _ => "bg-secondary"
+        };
+    }
+}

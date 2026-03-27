@@ -1,0 +1,202 @@
+@page "/alerts"
+@rendermode InteractiveServer
+
+<PageTitle>Alerts & Toasts</PageTitle>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 id="alerts-title">Alerts, Toasts & Notifications</h1>
+            <p class="text-muted">Test different notification types, dismissible alerts, toast stacks, and confirmation flows.</p>
+            <hr />
+
+            <!-- Static Dismissible Alerts -->
+            <div class="mb-4">
+                <h3>Dismissible Alerts</h3>
+                @if (ShowSuccessAlert)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" id="alerts-static-success">
+                        <strong>Success!</strong> This is a success alert with a dismiss button.
+                        <button type="button" class="btn-close" id="alerts-btn-dismiss-success" @onclick="() => ShowSuccessAlert = false"></button>
+                    </div>
+                }
+                @if (ShowInfoAlert)
+                {
+                    <div class="alert alert-info alert-dismissible fade show" id="alerts-static-info">
+                        <strong>Info!</strong> This is an informational alert.
+                        <button type="button" class="btn-close" id="alerts-btn-dismiss-info" @onclick="() => ShowInfoAlert = false"></button>
+                    </div>
+                }
+                @if (ShowWarningAlert)
+                {
+                    <div class="alert alert-warning alert-dismissible fade show" id="alerts-static-warning">
+                        <strong>Warning!</strong> Something might need attention.
+                        <button type="button" class="btn-close" id="alerts-btn-dismiss-warning" @onclick="() => ShowWarningAlert = false"></button>
+                    </div>
+                }
+                @if (ShowDangerAlert)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" id="alerts-static-danger">
+                        <strong>Error!</strong> Something went wrong.
+                        <button type="button" class="btn-close" id="alerts-btn-dismiss-danger" @onclick="() => ShowDangerAlert = false"></button>
+                    </div>
+                }
+                <button class="btn btn-outline-secondary btn-sm" id="alerts-btn-reset-static" @onclick="ResetStaticAlerts">Reset All Alerts</button>
+            </div>
+
+            <!-- Toast Triggers -->
+            <div class="mb-4">
+                <h3>Toast Notifications</h3>
+                <p class="text-muted">Click a button to trigger a toast. Toasts auto-dismiss after 3 seconds.</p>
+                <button class="btn btn-success me-2" id="alerts-btn-toast-success" @onclick='() => AddToast("success", "Operation completed successfully!")'>Success Toast</button>
+                <button class="btn btn-danger me-2" id="alerts-btn-toast-error" @onclick='() => AddToast("danger", "An error occurred!")'>Error Toast</button>
+                <button class="btn btn-warning me-2" id="alerts-btn-toast-warning" @onclick='() => AddToast("warning", "This is a warning!")'>Warning Toast</button>
+                <button class="btn btn-info" id="alerts-btn-toast-info" @onclick='() => AddToast("info", "Here is some information.")'>Info Toast</button>
+
+                <!-- Toast Stack -->
+                <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+                    @foreach (var toast in ActiveToasts)
+                    {
+                        <div class="toast show mb-2" id="alerts-toast-@toast.Id">
+                            <div class="toast-header bg-@toast.Type text-white">
+                                <strong class="me-auto">@toast.Type.ToUpper()</strong>
+                                <button type="button" class="btn-close btn-close-white" @onclick="() => RemoveToast(toast.Id)"></button>
+                            </div>
+                            <div class="toast-body">
+                                @toast.Message
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Inline Notification -->
+            <div class="mb-4">
+                <h3>Inline Notification</h3>
+                <button class="btn btn-primary" id="alerts-btn-inline" @onclick="ShowInlineNotification">Show Notification</button>
+                @if (InlineNotificationVisible)
+                {
+                    <div class="alert alert-primary mt-3 alert-dismissible fade show" id="alerts-inline-notification">
+                        This is an inline notification that appeared after a button click.
+                        <button type="button" class="btn-close" id="alerts-btn-dismiss-inline" @onclick="() => InlineNotificationVisible = false"></button>
+                    </div>
+                }
+            </div>
+
+            <!-- Confirm Before Action -->
+            <div class="mb-4">
+                <h3>Confirm Before Action</h3>
+                <p>Click "Delete Item" to trigger a confirmation flow.</p>
+                @if (!ConfirmVisible)
+                {
+                    <button class="btn btn-danger" id="alerts-btn-delete-item" @onclick="() => ConfirmVisible = true">Delete Item</button>
+                }
+                else
+                {
+                    <div class="card border-danger" id="alerts-confirm-dialog">
+                        <div class="card-body">
+                            <h5 class="text-danger">Are you sure?</h5>
+                            <p>This action cannot be undone.</p>
+                            <button class="btn btn-danger me-2" id="alerts-btn-confirm-yes" @onclick="ConfirmDelete">Yes, Delete</button>
+                            <button class="btn btn-secondary" id="alerts-btn-confirm-no" @onclick="() => ConfirmVisible = false">Cancel</button>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(ConfirmResult))
+                {
+                    <div class="alert alert-info mt-3" id="alerts-confirm-result">@ConfirmResult</div>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Status</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Static Alerts Visible:</strong> <span id="alerts-status-static-count">@CountVisibleAlerts()</span></p>
+                    <p><strong>Active Toasts:</strong> <span id="alerts-status-toast-count">@ActiveToasts.Count</span></p>
+                    <p><strong>Inline Visible:</strong> <span id="alerts-status-inline" class="badge @(InlineNotificationVisible ? "bg-success" : "bg-secondary")">@(InlineNotificationVisible ? "Yes" : "No")</span></p>
+                    <p><strong>Confirm Visible:</strong> <span id="alerts-status-confirm" class="badge @(ConfirmVisible ? "bg-warning" : "bg-secondary")">@(ConfirmVisible ? "Yes" : "No")</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Static Alerts
+    private bool ShowSuccessAlert = true;
+    private bool ShowInfoAlert = true;
+    private bool ShowWarningAlert = true;
+    private bool ShowDangerAlert = true;
+
+    // Toasts
+    private List<ToastItem> ActiveToasts = new();
+    private int toastIdCounter = 0;
+
+    // Inline
+    private bool InlineNotificationVisible = false;
+
+    // Confirm
+    private bool ConfirmVisible = false;
+    private string ConfirmResult = string.Empty;
+
+    private class ToastItem
+    {
+        public int Id { get; set; }
+        public string Type { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    private async Task AddToast(string type, string message)
+    {
+        var toast = new ToastItem { Id = ++toastIdCounter, Type = type, Message = message };
+        ActiveToasts.Add(toast);
+        StateHasChanged();
+
+        _ = AutoDismissToast(toast.Id);
+    }
+
+    private async Task AutoDismissToast(int id)
+    {
+        await Task.Delay(3000);
+        ActiveToasts.RemoveAll(t => t.Id == id);
+        StateHasChanged();
+    }
+
+    private void RemoveToast(int id)
+    {
+        ActiveToasts.RemoveAll(t => t.Id == id);
+    }
+
+    private void ResetStaticAlerts()
+    {
+        ShowSuccessAlert = true;
+        ShowInfoAlert = true;
+        ShowWarningAlert = true;
+        ShowDangerAlert = true;
+    }
+
+    private void ShowInlineNotification()
+    {
+        InlineNotificationVisible = true;
+    }
+
+    private void ConfirmDelete()
+    {
+        ConfirmResult = "Item deleted successfully at " + DateTime.Now.ToString("HH:mm:ss");
+        ConfirmVisible = false;
+    }
+
+    private int CountVisibleAlerts()
+    {
+        int count = 0;
+        if (ShowSuccessAlert) count++;
+        if (ShowInfoAlert) count++;
+        if (ShowWarningAlert) count++;
+        if (ShowDangerAlert) count++;
+        return count;
+    }
+}

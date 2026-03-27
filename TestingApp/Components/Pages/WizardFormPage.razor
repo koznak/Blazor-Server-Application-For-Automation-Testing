@@ -1,0 +1,228 @@
+@page "/wizard"
+@rendermode InteractiveServer
+
+<PageTitle>Multi-Step Wizard</PageTitle>
+
+<div class="container py-5">
+    <h1 id="wizard-title">Multi-Step Form Wizard</h1>
+    <p class="text-muted">Practice testing multi-step workflows with step navigation, validation between steps, and a review step.</p>
+    <hr />
+
+    <!-- Progress Indicator -->
+    <div class="d-flex justify-content-center mb-4">
+        <div class="d-flex align-items-center">
+            <span class="badge @(CurrentStep >= 1 ? "bg-primary" : "bg-secondary") rounded-pill p-2 px-3" id="wizard-step-indicator-1">1. Personal Info</span>
+            <div class="mx-2" style="width: 40px; border-top: 2px solid #ccc;"></div>
+            <span class="badge @(CurrentStep >= 2 ? "bg-primary" : "bg-secondary") rounded-pill p-2 px-3" id="wizard-step-indicator-2">2. Preferences</span>
+            <div class="mx-2" style="width: 40px; border-top: 2px solid #ccc;"></div>
+            <span class="badge @(CurrentStep >= 3 ? "bg-primary" : "bg-secondary") rounded-pill p-2 px-3" id="wizard-step-indicator-3">3. Review</span>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body p-4">
+
+                    @if (IsSubmitted)
+                    {
+                        <div class="alert alert-success" id="wizard-confirmation">
+                            <h4>Form Submitted Successfully!</h4>
+                            <p>Thank you, <strong>@FormData.FullName</strong>. Your preferences have been saved.</p>
+                        </div>
+                        <button class="btn btn-primary" id="wizard-btn-start-over" @onclick="StartOver">Start Over</button>
+                    }
+                    else
+                    {
+                        @if (!string.IsNullOrEmpty(StepError))
+                        {
+                            <div class="alert alert-danger" id="wizard-step-error">@StepError</div>
+                        }
+
+                        <!-- Step 1: Personal Info -->
+                        @if (CurrentStep == 1)
+                        {
+                            <h4 id="wizard-step1-heading">Step 1: Personal Information</h4>
+                            <div class="mb-3">
+                                <label class="form-label" for="wizard-input-fullname">Full Name</label>
+                                <input type="text" class="form-control" id="wizard-input-fullname"
+                                       @bind="FormData.FullName" placeholder="Enter your full name" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="wizard-input-email">Email</label>
+                                <input type="email" class="form-control" id="wizard-input-email"
+                                       @bind="FormData.Email" placeholder="Enter your email" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="wizard-input-phone">Phone Number</label>
+                                <input type="tel" class="form-control" id="wizard-input-phone"
+                                       @bind="FormData.Phone" placeholder="Enter your phone number" />
+                            </div>
+                        }
+
+                        <!-- Step 2: Preferences -->
+                        @if (CurrentStep == 2)
+                        {
+                            <h4 id="wizard-step2-heading">Step 2: Preferences</h4>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Notification Preference</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="notifPref" id="wizard-radio-notif-email"
+                                           value="email" checked="@(FormData.NotificationPreference == "email")"
+                                           @onchange="@(() => FormData.NotificationPreference = "email")" />
+                                    <label class="form-check-label" for="wizard-radio-notif-email">Email</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="notifPref" id="wizard-radio-notif-sms"
+                                           value="sms" checked="@(FormData.NotificationPreference == "sms")"
+                                           @onchange="@(() => FormData.NotificationPreference = "sms")" />
+                                    <label class="form-check-label" for="wizard-radio-notif-sms">SMS</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="notifPref" id="wizard-radio-notif-none"
+                                           value="none" checked="@(FormData.NotificationPreference == "none")"
+                                           @onchange="@(() => FormData.NotificationPreference = "none")" />
+                                    <label class="form-check-label" for="wizard-radio-notif-none">None</label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Interests (select all that apply)</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="wizard-checkbox-sports" @bind="FormData.InterestSports" />
+                                    <label class="form-check-label" for="wizard-checkbox-sports">Sports</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="wizard-checkbox-music" @bind="FormData.InterestMusic" />
+                                    <label class="form-check-label" for="wizard-checkbox-music">Music</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="wizard-checkbox-tech" @bind="FormData.InterestTech" />
+                                    <label class="form-check-label" for="wizard-checkbox-tech">Technology</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="wizard-checkbox-travel" @bind="FormData.InterestTravel" />
+                                    <label class="form-check-label" for="wizard-checkbox-travel">Travel</label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" for="wizard-select-language">Preferred Language</label>
+                                <select class="form-select" id="wizard-select-language" @bind="FormData.Language">
+                                    <option value="">-- Select --</option>
+                                    <option value="English">English</option>
+                                    <option value="Spanish">Spanish</option>
+                                    <option value="French">French</option>
+                                    <option value="Arabic">Arabic</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" for="wizard-select-experience">Experience Level</label>
+                                <select class="form-select" id="wizard-select-experience" @bind="FormData.ExperienceLevel">
+                                    <option value="">-- Select --</option>
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                    <option value="Advanced">Advanced</option>
+                                </select>
+                            </div>
+                        }
+
+                        <!-- Step 3: Review -->
+                        @if (CurrentStep == 3)
+                        {
+                            <h4 id="wizard-step3-heading">Step 3: Review Your Information</h4>
+                            <table class="table">
+                                <tbody>
+                                    <tr><td class="fw-bold">Full Name</td><td id="wizard-review-fullname">@FormData.FullName</td></tr>
+                                    <tr><td class="fw-bold">Email</td><td id="wizard-review-email">@FormData.Email</td></tr>
+                                    <tr><td class="fw-bold">Phone</td><td id="wizard-review-phone">@FormData.Phone</td></tr>
+                                    <tr><td class="fw-bold">Notifications</td><td id="wizard-review-notifications">@FormData.NotificationPreference</td></tr>
+                                    <tr><td class="fw-bold">Interests</td><td id="wizard-review-interests">@GetInterests()</td></tr>
+                                    <tr><td class="fw-bold">Language</td><td id="wizard-review-language">@(string.IsNullOrEmpty(FormData.Language) ? "Not selected" : FormData.Language)</td></tr>
+                                    <tr><td class="fw-bold">Experience</td><td id="wizard-review-experience">@(string.IsNullOrEmpty(FormData.ExperienceLevel) ? "Not selected" : FormData.ExperienceLevel)</td></tr>
+                                </tbody>
+                            </table>
+                        }
+
+                        <!-- Navigation Buttons -->
+                        <div class="d-flex justify-content-between mt-4">
+                            @if (CurrentStep > 1)
+                            {
+                                <button class="btn btn-secondary" id="wizard-btn-back" @onclick="GoBack">← Back</button>
+                            }
+                            else
+                            {
+                                <div></div>
+                            }
+
+                            @if (CurrentStep < 3)
+                            {
+                                <button class="btn btn-primary" id="wizard-btn-next" @onclick="GoNext">Next →</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-success" id="wizard-btn-submit" @onclick="SubmitWizard">Submit</button>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private WizardFormData FormData = new();
+    private int CurrentStep = 1;
+    private bool IsSubmitted = false;
+    private string StepError = string.Empty;
+
+    private void GoNext()
+    {
+        StepError = string.Empty;
+
+        if (CurrentStep == 1)
+        {
+            if (string.IsNullOrWhiteSpace(FormData.FullName) || string.IsNullOrWhiteSpace(FormData.Email))
+            {
+                StepError = "Please fill in Full Name and Email before proceeding.";
+                return;
+            }
+        }
+
+        if (CurrentStep < 3)
+            CurrentStep++;
+    }
+
+    private void GoBack()
+    {
+        StepError = string.Empty;
+        if (CurrentStep > 1)
+            CurrentStep--;
+    }
+
+    private void SubmitWizard()
+    {
+        IsSubmitted = true;
+    }
+
+    private void StartOver()
+    {
+        FormData = new WizardFormData();
+        CurrentStep = 1;
+        IsSubmitted = false;
+        StepError = string.Empty;
+    }
+
+    private string GetInterests()
+    {
+        var interests = new List<string>();
+        if (FormData.InterestSports) interests.Add("Sports");
+        if (FormData.InterestMusic) interests.Add("Music");
+        if (FormData.InterestTech) interests.Add("Technology");
+        if (FormData.InterestTravel) interests.Add("Travel");
+        return interests.Count > 0 ? string.Join(", ", interests) : "None selected";
+    }
+}

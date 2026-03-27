@@ -1,0 +1,204 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "X:\\Source\\ForTesting\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|x:\\source\\fortesting\\testingapp\\components\\pages\\loginpage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|solutionrelative:testingapp\\components\\pages\\loginpage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|x:\\source\\fortesting\\testingapp\\components\\pages\\home.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|solutionrelative:testingapp\\components\\pages\\home.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|x:\\source\\fortesting\\testingapp\\components\\pages\\formsubmissionsummarypage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|solutionrelative:testingapp\\components\\pages\\formsubmissionsummarypage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|x:\\source\\fortesting\\testingapp\\components\\pages\\forminputspage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|solutionrelative:testingapp\\components\\pages\\forminputspage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|x:\\source\\fortesting\\testingapp\\components\\pages\\tablemanipulationpage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|solutionrelative:testingapp\\components\\pages\\tablemanipulationpage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|x:\\source\\fortesting\\testingapp\\components\\pages\\interactiveelementspage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|solutionrelative:testingapp\\components\\pages\\interactiveelementspage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|x:\\source\\fortesting\\testingapp\\components\\pages\\dynamiccontentpage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|solutionrelative:testingapp\\components\\pages\\dynamiccontentpage.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|x:\\source\\fortesting\\testingapp\\services\\testdataservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8B8CEF00-51E8-8AE8-AAEE-7797036FFADB}|TestingApp\\TestingApp.csproj|solutionrelative:testingapp\\services\\testdataservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 217,
+          "SelectedChildIndex": 12,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{13b12e3e-c1b4-4539-9371-4fe9a0d523fc}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{e506b91c-c606-466a-90a9-123d1d1e12b3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:5:0:{57d563b6-44a5-47df-85be-f4199ad6b651}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:7:0:{57d563b6-44a5-47df-85be-f4199ad6b651}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:9:0:{57d563b6-44a5-47df-85be-f4199ad6b651}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:131:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:132:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "LoginPage.razor",
+              "DocumentMoniker": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\LoginPage.razor",
+              "RelativeDocumentMoniker": "TestingApp\\Components\\Pages\\LoginPage.razor",
+              "ToolTip": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\LoginPage.razor",
+              "RelativeToolTip": "TestingApp\\Components\\Pages\\LoginPage.razor",
+              "ViewState": "AgIAABkAAAAAAAAAAAAAAEoAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-27T16:41:42.288Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "FormSubmissionSummaryPage.razor",
+              "DocumentMoniker": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\FormSubmissionSummaryPage.razor",
+              "RelativeDocumentMoniker": "TestingApp\\Components\\Pages\\FormSubmissionSummaryPage.razor",
+              "ToolTip": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\FormSubmissionSummaryPage.razor",
+              "RelativeToolTip": "TestingApp\\Components\\Pages\\FormSubmissionSummaryPage.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-27T16:41:33.047Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "TableManipulationPage.razor",
+              "DocumentMoniker": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\TableManipulationPage.razor",
+              "RelativeDocumentMoniker": "TestingApp\\Components\\Pages\\TableManipulationPage.razor",
+              "ToolTip": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\TableManipulationPage.razor",
+              "RelativeToolTip": "TestingApp\\Components\\Pages\\TableManipulationPage.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-27T16:15:37.918Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "InteractiveElementsPage.razor",
+              "DocumentMoniker": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\InteractiveElementsPage.razor",
+              "RelativeDocumentMoniker": "TestingApp\\Components\\Pages\\InteractiveElementsPage.razor",
+              "ToolTip": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\InteractiveElementsPage.razor",
+              "RelativeToolTip": "TestingApp\\Components\\Pages\\InteractiveElementsPage.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-27T16:15:29.034Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "FormInputsPage.razor",
+              "DocumentMoniker": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\FormInputsPage.razor",
+              "RelativeDocumentMoniker": "TestingApp\\Components\\Pages\\FormInputsPage.razor",
+              "ToolTip": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\FormInputsPage.razor",
+              "RelativeToolTip": "TestingApp\\Components\\Pages\\FormInputsPage.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-27T16:13:45.379Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Home.razor",
+              "DocumentMoniker": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\Home.razor",
+              "RelativeDocumentMoniker": "TestingApp\\Components\\Pages\\Home.razor",
+              "ToolTip": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\Home.razor",
+              "RelativeToolTip": "TestingApp\\Components\\Pages\\Home.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-27T15:55:38.85Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "DynamicContentPage.razor",
+              "DocumentMoniker": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\DynamicContentPage.razor",
+              "RelativeDocumentMoniker": "TestingApp\\Components\\Pages\\DynamicContentPage.razor",
+              "ToolTip": "X:\\Source\\ForTesting\\TestingApp\\Components\\Pages\\DynamicContentPage.razor",
+              "RelativeToolTip": "TestingApp\\Components\\Pages\\DynamicContentPage.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-27T16:15:19.819Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "TestDataService.cs",
+              "DocumentMoniker": "X:\\Source\\ForTesting\\TestingApp\\Services\\TestDataService.cs",
+              "RelativeDocumentMoniker": "TestingApp\\Services\\TestDataService.cs",
+              "ToolTip": "X:\\Source\\ForTesting\\TestingApp\\Services\\TestDataService.cs",
+              "RelativeToolTip": "TestingApp\\Services\\TestDataService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-27T15:55:23.3Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

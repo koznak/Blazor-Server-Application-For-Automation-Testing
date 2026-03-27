@@ -1,0 +1,168 @@
+@page "/navigation"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+
+<PageTitle>Navigation Practice</PageTitle>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 id="nav-practice-title">Navigation & Window Practice</h1>
+            <p class="text-muted">Test links, iframes, query parameters, window interactions, and keyboard shortcuts.</p>
+            <hr />
+
+            <!-- Links Section -->
+            <div class="mb-4">
+                <h3>Links</h3>
+                <div class="mb-2">
+                    <a href="/forms" class="btn btn-outline-primary me-2" id="nav-link-internal">Internal Link (Forms Page)</a>
+                    <a href="https://www.google.com" target="_blank" rel="noopener" class="btn btn-outline-success me-2" id="nav-link-external">External Link (Google)</a>
+                    <a href="#bottom-anchor" class="btn btn-outline-info" id="nav-link-anchor">Jump to Bottom ↓</a>
+                </div>
+            </div>
+
+            <!-- iFrame Section -->
+            <div class="mb-4">
+                <h3>iFrame</h3>
+                <p class="text-muted">This iframe loads a separate Blazor page. Selenium can switch to it with <code>driver.SwitchTo().Frame()</code>.</p>
+                <iframe src="/iframe-content" id="nav-iframe" title="Embedded Content"
+                        style="width: 100%; height: 250px; border: 2px solid #dee2e6; border-radius: 0.375rem;"></iframe>
+            </div>
+
+            <!-- Query Parameters Section -->
+            <div class="mb-4">
+                <h3>URL Query Parameters</h3>
+                <p class="text-muted">Current URL parameters are displayed below. Try navigating to <code>/navigation?user=John&role=admin</code></p>
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>Full URL:</strong> <span id="nav-current-url">@Navigation.Uri</span></p>
+                        <p><strong>Query String:</strong> <span id="nav-query-string">@GetQueryString()</span></p>
+                        @if (QueryParams.Count > 0)
+                        {
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th>Parameter</th><th>Value</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var kvp in QueryParams)
+                                    {
+                                        <tr>
+                                            <td id="nav-param-key-@kvp.Key">@kvp.Key</td>
+                                            <td id="nav-param-value-@kvp.Key">@kvp.Value</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="text-muted" id="nav-no-params">No query parameters found.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Window Size Section -->
+            <div class="mb-4">
+                <h3>Viewport Size</h3>
+                <p class="text-muted">Useful for testing responsive behavior. Resize the browser to see changes.</p>
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h2 id="nav-viewport-size">@ViewportWidth × @ViewportHeight</h2>
+                        <p class="text-muted">Width × Height (pixels)</p>
+                        <button class="btn btn-outline-primary" id="nav-btn-refresh-viewport" @onclick="RefreshViewportDisplay">Refresh</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keyboard Shortcut Section -->
+            <div class="mb-4">
+                <h3>Keyboard Input Capture</h3>
+                <p class="text-muted">Click in the box below and type. Each keystroke is captured.</p>
+                <input type="text" class="form-control" id="nav-input-keyboard"
+                       placeholder="Type here..."
+                       @oninput="HandleKeyInput" />
+                <p class="mt-2"><strong>Last Key Typed:</strong> <span id="nav-last-key">@LastKeyText</span></p>
+                <p><strong>Full Text:</strong> <span id="nav-typed-text">@TypedText</span></p>
+            </div>
+
+            <!-- Bottom anchor -->
+            <div id="bottom-anchor" class="mb-4 mt-5">
+                <div class="alert alert-info" id="nav-bottom-section">
+                    <h5>You scrolled to the bottom!</h5>
+                    <p>This is the anchor target. Selenium can verify this element is in view.</p>
+                    <a href="#" id="nav-link-back-top" @onclick:preventDefault @onclick="ScrollTop">Back to Top ↑</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Status</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Viewport:</strong> <span id="nav-status-viewport">@ViewportWidth × @ViewportHeight</span></p>
+                    <p><strong>Query Params:</strong> <span id="nav-status-param-count">@QueryParams.Count</span></p>
+                    <p><strong>Keys Typed:</strong> <span id="nav-status-typed-length">@TypedText.Length</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int ViewportWidth = 0;
+    private int ViewportHeight = 0;
+    private string LastKeyText = string.Empty;
+    private string TypedText = string.Empty;
+    private Dictionary<string, string> QueryParams = new();
+
+    protected override void OnInitialized()
+    {
+        ParseQueryParams();
+    }
+
+    private void ParseQueryParams()
+    {
+        var uri = new Uri(Navigation.Uri);
+        var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+        QueryParams.Clear();
+        foreach (string? key in query.AllKeys)
+        {
+            if (!string.IsNullOrEmpty(key))
+            {
+                QueryParams[key] = query[key] ?? string.Empty;
+            }
+        }
+    }
+
+    private string GetQueryString()
+    {
+        var uri = new Uri(Navigation.Uri);
+        return string.IsNullOrEmpty(uri.Query) ? "(none)" : uri.Query;
+    }
+
+    private void HandleKeyInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? string.Empty;
+        if (val.Length > 0)
+        {
+            LastKeyText = val[^1].ToString();
+        }
+        TypedText = val;
+    }
+
+    private void RefreshViewportDisplay()
+    {
+        // Without JS interop, we can note this is a placeholder
+        // In a real test, the viewport values would update via JS interop
+        ViewportWidth = 1920;
+        ViewportHeight = 1080;
+    }
+
+    private void ScrollTop()
+    {
+        // Scrolling is handled by the anchor link
+    }
+}

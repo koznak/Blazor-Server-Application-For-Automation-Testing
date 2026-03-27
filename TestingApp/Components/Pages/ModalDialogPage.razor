@@ -1,0 +1,198 @@
+@page "/modals"
+@rendermode InteractiveServer
+
+<PageTitle>Modal Dialogs</PageTitle>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 id="modals-title">Modal Dialogs</h1>
+            <p class="text-muted">Test different types of modal dialogs and interactions.</p>
+
+            <hr />
+
+            <div class="mb-4">
+                <button class="btn btn-primary me-2" id="modals-btn-basic" @onclick="ShowBasicModal">Basic Modal</button>
+                <button class="btn btn-success me-2" id="modals-btn-form" @onclick="ShowFormModal">Form Modal</button>
+                <button class="btn btn-warning me-2" id="modals-btn-confirm" @onclick="ShowConfirmModal">Confirm Modal</button>
+                <button class="btn btn-danger me-2" id="modals-btn-alert" @onclick="ShowAlertModal">Alert Modal</button>
+                <button class="btn btn-info" id="modals-btn-nested" @onclick="ShowNestedModal">Nested Modal</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ModalMode))
+            {
+                <div class="modal show d-block" style="background-color: rgba(0,0,0,0.5);" id="modals-backdrop">
+                    <div class="modal-dialog">
+                        <div class="modal-content" id="modals-content-@ModalMode">
+                            @if (ModalMode == "basic")
+                            {
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modals-title-basic">Information</h5>
+                                    <button type="button" class="btn-close" id="modals-close-basic" @onclick="CloseModal"></button>
+                                </div>
+                                <div class="modal-body" id="modals-body-basic">
+                                    This is a basic information modal. Test that you can see this text and close it.
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" id="modals-btn-close-basic" @onclick="CloseModal">Close</button>
+                                </div>
+                            }
+                            else if (ModalMode == "form")
+                            {
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modals-title-form">Enter Information</h5>
+                                    <button type="button" class="btn-close" id="modals-close-form" @onclick="CloseModal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label" for="modals-input-name">Full Name</label>
+                                        <input type="text" class="form-control" id="modals-input-name" @bind="FormModal_Name" />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="modals-input-email">Email Address</label>
+                                        <input type="email" class="form-control" id="modals-input-email" @bind="FormModal_Email" />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="modals-input-message">Message</label>
+                                        <textarea class="form-control" id="modals-input-message" rows="3" @bind="FormModal_Message"></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" id="modals-btn-cancel-form" @onclick="CloseModal">Cancel</button>
+                                    <button type="button" class="btn btn-primary" id="modals-btn-submit-form" @onclick="SubmitForm">Submit</button>
+                                </div>
+                            }
+                            else if (ModalMode == "confirm")
+                            {
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modals-title-confirm">Confirm Action</h5>
+                                    <button type="button" class="btn-close" id="modals-close-confirm" @onclick="CloseModal"></button>
+                                </div>
+                                <div class="modal-body" id="modals-body-confirm">
+                                    Are you sure you want to proceed? This action may have consequences.
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" id="modals-btn-no" @onclick="CloseModal">No</button>
+                                    <button type="button" class="btn btn-primary" id="modals-btn-yes" @onclick="ConfirmAction">Yes</button>
+                                </div>
+                            }
+                            else if (ModalMode == "alert")
+                            {
+                                <div class="modal-header bg-danger text-white">
+                                    <h5 class="modal-title" id="modals-title-alert">⚠ Alert</h5>
+                                    <button type="button" class="btn-close btn-close-white" id="modals-close-alert" @onclick="CloseModal"></button>
+                                </div>
+                                <div class="modal-body" id="modals-body-alert">
+                                    This is an important alert message that requires your attention!
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-primary" id="modals-btn-ok-alert" @onclick="CloseModal">OK</button>
+                                </div>
+                            }
+                            else if (ModalMode == "nested")
+                            {
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modals-title-nested">Outer Modal</h5>
+                                    <button type="button" class="btn-close" id="modals-close-nested" @onclick="CloseModal"></button>
+                                </div>
+                                <div class="modal-body" id="modals-body-nested">
+                                    <p>This is the outer modal. Click the button below to open a nested dialog.</p>
+                                    <button class="btn btn-warning" id="modals-btn-open-inner" @onclick="() => ShowInnerModal = true">Open Inner Modal</button>
+
+                                    @if (ShowInnerModal)
+                                    {
+                                        <div class="card mt-3 border-warning" id="modals-inner-modal">
+                                            <div class="card-header bg-warning">
+                                                <h6>Inner Modal</h6>
+                                            </div>
+                                            <div class="card-body" id="modals-inner-body">
+                                                This is a nested/inner modal. Close this before closing the outer modal.
+                                            </div>
+                                            <div class="card-footer">
+                                                <button class="btn btn-sm btn-secondary" id="modals-btn-close-inner" @onclick="() => ShowInnerModal = false">Close Inner</button>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" id="modals-btn-close-nested" @onclick="CloseModal">Close</button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(StatusMessage))
+            {
+                <div class="alert alert-info mt-4" id="modals-status">
+                    <h5>Status:</h5>
+                    <p id="modals-status-text">@StatusMessage</p>
+                </div>
+            }
+        </div>
+
+        <!-- Summary Sidebar -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Modal Status</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Modal Open:</strong> <span class="badge @(!string.IsNullOrEmpty(ModalMode) ? "bg-success" : "bg-secondary")" id="modals-summary-open">@(!string.IsNullOrEmpty(ModalMode) ? "Yes" : "No")</span></p>
+                    <p><strong>Current Modal:</strong> <span id="modals-summary-current">@(string.IsNullOrEmpty(ModalMode) ? "None" : ModalMode)</span></p>
+                    <p><strong>Inner Modal:</strong> <span class="badge @(ShowInnerModal ? "bg-warning" : "bg-secondary")" id="modals-summary-inner">@(ShowInnerModal ? "Open" : "Closed")</span></p>
+                    <p><strong>Form Name:</strong> <span id="modals-summary-name">@(string.IsNullOrEmpty(FormModal_Name) ? "Empty" : FormModal_Name)</span></p>
+                    <p><strong>Form Email:</strong> <span id="modals-summary-email">@(string.IsNullOrEmpty(FormModal_Email) ? "Empty" : FormModal_Email)</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string ModalMode = "";
+    private string StatusMessage = "";
+    private string FormModal_Name = "";
+    private string FormModal_Email = "";
+    private string FormModal_Message = "";
+    private bool ShowInnerModal = false;
+
+    private void ShowBasicModal() => ShowModal("basic");
+    private void ShowFormModal() => ShowModal("form");
+    private void ShowConfirmModal() => ShowModal("confirm");
+    private void ShowAlertModal() => ShowModal("alert");
+    private void ShowNestedModal() => ShowModal("nested");
+
+    private void ShowModal(string mode)
+    {
+        ModalMode = mode;
+        FormModal_Name = "";
+        FormModal_Email = "";
+        FormModal_Message = "";
+        ShowInnerModal = false;
+    }
+
+    private void CloseModal()
+    {
+        ModalMode = "";
+        ShowInnerModal = false;
+    }
+
+    private void SubmitForm()
+    {
+        if (string.IsNullOrEmpty(FormModal_Name) || string.IsNullOrEmpty(FormModal_Email))
+        {
+            StatusMessage = "Please fill in all required fields.";
+            return;
+        }
+        StatusMessage = $"Form submitted: {FormModal_Name} ({FormModal_Email}) — Message: {FormModal_Message}";
+        CloseModal();
+    }
+
+    private void ConfirmAction()
+    {
+        StatusMessage = "Action confirmed at " + DateTime.Now.ToString("HH:mm:ss");
+        CloseModal();
+    }
+}

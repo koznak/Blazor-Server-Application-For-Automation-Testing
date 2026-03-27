@@ -1,0 +1,35 @@
+@page "/forms-summary"
+@rendermode InteractiveServer
+
+@inject FormSubmissionStateService FormSubmissionState
+
+<PageTitle>Form Submission Summary</PageTitle>
+
+<div class="container py-5">
+    <h1 id="summary-title">Submitted Form Data</h1>
+
+    @if (FormSubmissionState.LastSubmission is null)
+    {
+        <div class="alert alert-warning" id="summary-no-data">
+            No form data is available yet. Please submit the form first.
+        </div>
+        <a href="/forms" class="btn btn-primary" id="summary-btn-go-form">Go To Form</a>
+    }
+    else
+    {
+        var data = FormSubmissionState.LastSubmission;
+        <div class="card p-4" id="summary-data-card">
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">First Name</div><div class="col-sm-9" id="summary-firstName">@data.FirstName</div></div>
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">Last Name</div><div class="col-sm-9" id="summary-lastName">@data.LastName</div></div>
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">Email</div><div class="col-sm-9" id="summary-email">@data.Email</div></div>
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">Password</div><div class="col-sm-9" id="summary-password">@data.Password</div></div>
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">Age</div><div class="col-sm-9" id="summary-age">@data.Age</div></div>
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">Gender</div><div class="col-sm-9" id="summary-gender">@data.Gender</div></div>
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">Country</div><div class="col-sm-9" id="summary-country">@data.Country</div></div>
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">Comments</div><div class="col-sm-9" id="summary-comments">@data.Comments</div></div>
+            <div class="row mb-2"><div class="col-sm-3 fw-bold">Agreed</div><div class="col-sm-9" id="summary-agreed">@(data.Agree ? "Yes" : "No")</div></div>
+        </div>
+
+        <a href="/forms" class="btn btn-secondary mt-3" id="summary-btn-back">Back To Form</a>
+    }
+</div>

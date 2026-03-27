@@ -1,0 +1,232 @@
+@page "/dynamic"
+@rendermode InteractiveServer
+
+<PageTitle>Dynamic Content</PageTitle>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 id="dynamic-title">Dynamic Content & Async Operations</h1>
+            <p class="text-muted">Test loading states, async operations, timers, and notifications.</p>
+
+            <hr />
+
+            <!-- Async Loading Section -->
+            <div class="mb-4">
+                <h3>Async Loading</h3>
+                @if (IsLoading)
+                {
+                    <div class="spinner-border" role="status" id="dynamic-spinner">
+                        <span class="visually-hidden">Loading</span>
+                    </div>
+                    <p id="dynamic-loading-text">Loading data...</p>
+                }
+                else
+                {
+                    <button class="btn btn-primary" id="dynamic-btn-load" @onclick="LoadDataAsync">Load Data (2 seconds)</button>
+                    @if (!string.IsNullOrEmpty(LoadedData))
+                    {
+                        <p class="mt-3 alert alert-success" id="dynamic-loaded-data">@LoadedData</p>
+                    }
+                }
+            </div>
+
+            <!-- Progress Bar Section -->
+            <div class="mb-4">
+                <h3>Progress Bar</h3>
+                <button class="btn btn-success" id="dynamic-btn-progress" @onclick="ShowProgressAsync" disabled="@ShowProgress">Start Progress</button>
+                @if (ShowProgress)
+                {
+                    <div class="progress mt-3" id="dynamic-progress-container">
+                        <div class="progress-bar" id="dynamic-progress-bar" role="progressbar"
+                             style="width: @ProgressValue%" aria-valuenow="@ProgressValue" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    <p class="mt-2" id="dynamic-progress-text">@ProgressValue%</p>
+                }
+            </div>
+
+            <!-- Timer Section -->
+            <div class="mb-4">
+                <h3>Countdown Timer</h3>
+                <button class="btn btn-warning" id="dynamic-btn-timer" @onclick="StartTimer" disabled="@TimerRunning">Start 10 Second Timer</button>
+                @if (TimerRunning)
+                {
+                    <p class="mt-3">
+                        <span class="badge @GetTimerColor()" id="dynamic-timer-display">@TimerSeconds seconds remaining</span>
+                    </p>
+                }
+                @if (TimerFinished)
+                {
+                    <div class="alert alert-success mt-2" id="dynamic-timer-done">Timer completed!</div>
+                }
+            </div>
+
+            <!-- Notifications Section -->
+            <div class="mb-4">
+                <h3>Notifications</h3>
+                <button class="btn btn-info me-2" id="dynamic-btn-notify-success" @onclick="ShowNotification">Show Success</button>
+                <button class="btn btn-danger me-2" id="dynamic-btn-notify-error" @onclick="ShowErrorNotification">Show Error</button>
+                <button class="btn btn-warning" id="dynamic-btn-notify-warning" @onclick="ShowWarningNotification">Show Warning</button>
+                @if (!string.IsNullOrEmpty(Notification))
+                {
+                    <div class="alert @NotificationClass mt-3" id="dynamic-notification">@Notification</div>
+                }
+            </div>
+
+            <!-- Auto-Refresh Section -->
+            <div class="mb-4">
+                <h3>Auto-Refresh Counter</h3>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="dynamic-toggle-autorefresh" @onchange="HandleAutoRefreshToggle" />
+                    <label class="form-check-label" for="dynamic-toggle-autorefresh">Enable Auto-Refresh (every 1 second)</label>
+                </div>
+                @if (AutoRefreshEnabled)
+                {
+                    <p class="mt-3">Counter: <strong id="dynamic-autorefresh-counter">@AutoRefreshCounter</strong></p>
+                }
+            </div>
+
+            <!-- Delayed Appearance (NEW) -->
+            <div class="mb-4">
+                <h3>Delayed Element Appearance</h3>
+                <p class="text-muted">Click the button and wait — an element will appear after a delay. Good for testing <code>WebDriverWait</code>.</p>
+                <button class="btn btn-outline-primary" id="dynamic-btn-delayed" @onclick="TriggerDelayedAppearance" disabled="@WaitingForDelayed">
+                    @(WaitingForDelayed ? "Waiting..." : "Trigger Delayed Element")
+                </button>
+                @if (DelayedElementVisible)
+                {
+                    <div class="alert alert-info mt-3" id="dynamic-delayed-element">
+                        ✅ I appeared after a 3-second delay!
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Status Sidebar -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5>Status</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Loading:</strong> <span class="badge @(IsLoading ? "bg-warning" : "bg-secondary")" id="dynamic-status-loading">@(IsLoading ? "Yes" : "No")</span></p>
+                    <p><strong>Data Loaded:</strong> <span id="dynamic-status-data-loaded">@(!string.IsNullOrEmpty(LoadedData) ? "Yes" : "No")</span></p>
+                    <p><strong>Progress:</strong> <span id="dynamic-status-progress">@ProgressValue%</span></p>
+                    <p><strong>Timer Running:</strong> <span id="dynamic-status-timer">@(TimerRunning ? "Yes" : "No")</span></p>
+                    <p><strong>Auto-Refresh:</strong> <span id="dynamic-status-autorefresh">@(AutoRefreshEnabled ? "On" : "Off")</span></p>
+                    <p><strong>Delayed Visible:</strong> <span id="dynamic-status-delayed" class="badge @(DelayedElementVisible ? "bg-success" : "bg-secondary")">@(DelayedElementVisible ? "Yes" : "No")</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool IsLoading = false;
+    private string LoadedData = "";
+    private int ProgressValue = 0;
+    private bool ShowProgress = false;
+    private bool TimerRunning = false;
+    private bool TimerFinished = false;
+    private int TimerSeconds = 10;
+    private string Notification = "";
+    private string NotificationClass = "alert-info";
+    private bool AutoRefreshEnabled = false;
+    private int AutoRefreshCounter = 0;
+    private bool WaitingForDelayed = false;
+    private bool DelayedElementVisible = false;
+
+    private async Task LoadDataAsync()
+    {
+        IsLoading = true;
+        await Task.Delay(2000);
+        LoadedData = "Data loaded successfully at " + DateTime.Now.ToString("HH:mm:ss");
+        IsLoading = false;
+    }
+
+    private async Task ShowProgressAsync()
+    {
+        ShowProgress = true;
+        ProgressValue = 0;
+        for (int i = 0; i <= 100; i += 10)
+        {
+            ProgressValue = i;
+            StateHasChanged();
+            await Task.Delay(200);
+        }
+        ShowProgress = false;
+    }
+
+    private async Task StartTimer()
+    {
+        TimerRunning = true;
+        TimerFinished = false;
+        TimerSeconds = 10;
+        while (TimerSeconds > 0)
+        {
+            await Task.Delay(1000);
+            TimerSeconds--;
+            StateHasChanged();
+        }
+        TimerRunning = false;
+        TimerFinished = true;
+    }
+
+    private string GetTimerColor()
+    {
+        if (TimerSeconds > 5) return "bg-success";
+        if (TimerSeconds > 2) return "bg-warning";
+        return "bg-danger";
+    }
+
+    private void ShowNotification()
+    {
+        Notification = "Operation completed successfully!";
+        NotificationClass = "alert-success";
+    }
+
+    private void ShowErrorNotification()
+    {
+        Notification = "An error occurred!";
+        NotificationClass = "alert-danger";
+    }
+
+    private void ShowWarningNotification()
+    {
+        Notification = "This is a warning message.";
+        NotificationClass = "alert-warning";
+    }
+
+    private void HandleAutoRefreshToggle(ChangeEventArgs e)
+    {
+        if (e.Value is bool val)
+        {
+            AutoRefreshEnabled = val;
+            if (AutoRefreshEnabled)
+            {
+                _ = AutoRefreshLoop();
+            }
+        }
+    }
+
+    private async Task AutoRefreshLoop()
+    {
+        AutoRefreshCounter = 0;
+        while (AutoRefreshEnabled)
+        {
+            AutoRefreshCounter++;
+            StateHasChanged();
+            await Task.Delay(1000);
+        }
+    }
+
+    private async Task TriggerDelayedAppearance()
+    {
+        WaitingForDelayed = true;
+        DelayedElementVisible = false;
+        await Task.Delay(3000);
+        DelayedElementVisible = true;
+        WaitingForDelayed = false;
+    }
+}
